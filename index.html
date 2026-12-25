@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodRescue AI</title>
+<style>
+:root{--green:#18794e;--dark:#15352b;--mint:#eaf7ef;--bg:#f5f8f6;--muted:#64736b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#1d2b24}
+header{background:var(--dark);color:white;padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:23px;font-weight:700}.brand span{color:#9ee2b8}header small{color:#c7ddd0}
+main{max-width:1100px;margin:30px auto;padding:0 20px}.hero{background:linear-gradient(120deg,#e2f5e9,#f7fbf8);padding:28px;border-radius:18px;margin-bottom:22px}
+h1{margin:0 0 8px;font-size:30px;color:var(--dark)}.hero p{color:#52645a;margin:0;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel{background:white;border:1px solid #e1eae4;border-radius:16px;padding:22px;box-shadow:0 5px 20px #193c2910}
+h2{font-size:19px;margin:0 0 18px;color:var(--dark)}label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px;color:#3d5146}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d5e1d9;border-radius:9px;font-size:14px;background:#fff}
+textarea{min-height:70px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{background:var(--green);border:0;color:white;padding:13px 18px;border-radius:9px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+button:hover{background:#11623e}.result{background:var(--mint);border:1px solid #ccebd6;border-radius:12px;padding:16px;min-height:170px}
+.pill{display:inline-block;background:#d5f0df;color:#17623d;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:bold}
+.metric{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #e7eee9}.metric:last-child{border:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header{align-items:flex-start;gap:8px;flex-direction:column}.row{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand">♻ FoodRescue <span>AI</span></div><small>Smarter food redistribution • SDG 12</small></header>
+<main>
+<section class="hero"><h1>Turn surplus food into shared value.</h1><p>Enter available surplus food to receive a priority level, suggested recipient and safe redistribution guidance.</p></section>
+<div class="grid">
+<section class="panel"><h2>1. Add surplus food</h2>
+<form id="foodForm">
+<label>Food item</label><input id="food" placeholder="e.g. Cooked rice, vegetables" required>
+<div class="row"><div><label>Quantity (kg)</label><input id="qty" type="number" min="0.1" step="0.1" placeholder="10" required></div>
+<div><label>Food category</label><select id="category"><option>Cooked food</option><option>Fruits and vegetables</option><option>Packaged food</option><option>Bakery items</option></select></div></div>
+<div class="row"><div><label>Prepared / collected</label><select id="age"><option value="1">Within 2 hours</option><option value="2">2–4 hours ago</option><option value="3">More than 4 hours ago</option></select></div>
+<div><label>Storage condition</label><select id="storage"><option value="good">Properly refrigerated / covered</option><option value="room">Room temperature</option><option value="poor">Unknown / unsafe</option></select></div></div>
+<label>Pickup area</label><input id="area" placeholder="e.g. Panvel, Navi Mumbai">
+<button type="submit">Generate AI recommendation</button></form></section>
+<section class="panel"><h2>2. Recommendation</h2><div id="result" class="result"><span class="pill">Waiting for details</span><p>Your recommendation will appear here after you submit the food details.</p></div>
+<h2 style="margin-top:20px">Impact snapshot</h2>
+<div class="metric"><span>Food listings created</span><b id="count">0</b></div><div class="metric"><span>Total surplus listed</span><b id="total">0 kg</b></div><div class="metric"><span>Potential meals*</span><b id="meals">0</b></div>
+<p style="font-size:11px;color:#6a7b71">*Illustrative estimate: 0.4 kg per meal. Actual servings vary.</p></section>
+</div></main>
+<footer>FoodRescue AI • Student capstone prototype • Recommendations are decision-support, not food-safety certification.</footer>
+<script>
+let listings=0,total=0;
+document.getElementById('foodForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ const food=document.getElementById('food').value.trim(), qty=Number(document.getElementById('qty').value),
+ cat=document.getElementById('category').value, age=Number(document.getElementById('age').value),
+ storage=document.getElementById('storage').value, area=document.getElementById('area').value.trim()||'your area';
+ let priority,recipient,action,safety;
+ if(storage==='poor'||(age===3&&cat==='Cooked food')){priority='Do not redistribute';recipient='No recipient suggested';action='Do not distribute. Follow local food-safety guidance and dispose of food safely if safety cannot be verified.';safety='Safety condition is uncertain. Do not serve.';}
+ else if(age===3||storage==='room'){priority='High – verify immediately';recipient='Nearby community kitchen or food-relief NGO (only after safety check)';action='Contact a recipient immediately and arrange prompt pickup. Verify handling and temperature before transfer.';safety='Check smell, appearance, preparation time and safe holding conditions. When in doubt, do not distribute.';}
+ else if(qty>=15){priority='High – bulk pickup';recipient='Community kitchen, food bank or registered NGO';action='Coordinate a bulk pickup and split the quantity across multiple recipients if needed.';safety='Keep food covered and properly stored until handover.';}
+ else {priority='Normal – prompt pickup';recipient='Local NGO, shelter or community group';action='Share the listing with a nearby recipient and schedule pickup soon.';safety='Keep food covered; record preparation time and ingredients/allergens.';}
+ listings++;total+=qty;
+ document.getElementById('result').innerHTML=`<span class="pill">${priority}</span><h3>${food} • ${qty} kg</h3><p><b>Suggested recipient:</b> ${recipient}</p><p><b>Recommended action:</b> ${action}</p><p><b>Safety reminder:</b> ${safety}</p><p><b>Pickup area:</b> ${area}</p>`;
+ document.getElementById('count').textContent=listings;document.getElementById('total').textContent=total.toFixed(1)+' kg';document.getElementById('meals').textContent=Math.round(total/0.4);
+});
+</script></body></html>
